@@ -1,0 +1,48 @@
+package com.example.springlearning.service;
+
+import com.example.springlearning.dto.CreateOrderRequest;
+import com.example.springlearning.model.Order;
+import com.example.springlearning.dto.OrderResponse;
+import com.example.springlearning.repository.OrderRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+
+    public OrderService(OrderRepository orderRepository) {
+        this.orderRepository = orderRepository;
+    }
+
+    public OrderResponse createOrder(CreateOrderRequest request) {
+
+        Order order = new Order(
+                request.getProduct(),
+                request.getQuantity(),
+                "CREATED"
+        );
+
+        Order savedOrder = orderRepository.save(order);
+
+        return new OrderResponse(
+                savedOrder.getId(),
+                savedOrder.getProduct(),
+                savedOrder.getQuantity(),
+                savedOrder.getStatus()
+        );
+    }
+
+    public Optional<OrderResponse> getOrderById(Long id) {
+        return orderRepository.findById(id)
+                .map(order -> new OrderResponse(
+                        order.getId(),
+                        order.getProduct(),
+                        order.getQuantity(),
+                        order.getStatus()
+                ));
+    }
+}
+
