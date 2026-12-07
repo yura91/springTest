@@ -32,3 +32,6 @@ GET http://localhost:8080/orders/14
 ### Получить несуществующий заказ
 GET http://localhost:8080/orders/9999
 
+### Получить все заказы
+GET http://localhost:8080/orders
+

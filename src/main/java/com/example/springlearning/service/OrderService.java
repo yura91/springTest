@@ -1,11 +1,12 @@
 package com.example.springlearning.service;
 
 import com.example.springlearning.dto.CreateOrderRequest;
-import com.example.springlearning.model.Order;
 import com.example.springlearning.dto.OrderResponse;
+import com.example.springlearning.model.Order;
 import com.example.springlearning.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -43,6 +44,18 @@ public class OrderService {
                         order.getQuantity(),
                         order.getStatus()
                 ));
+    }
+
+    public List<OrderResponse> getAllOrders() {
+        return orderRepository.findAll()
+                .stream()
+                .map(order -> new OrderResponse(
+                        order.getId(),
+                        order.getProduct(),
+                        order.getQuantity(),
+                        order.getStatus()
+                ))
+                .toList();
     }
 }
 
