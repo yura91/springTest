@@ -35,3 +35,21 @@ GET http://localhost:8080/orders/9999
 ### Получить все заказы
 GET http://localhost:8080/orders
 
+### Удалить заказ с ID 14
+DELETE http://localhost:8080/orders/14
+
+### Проверить, что заказ удалён
+GET http://localhost:8080/orders/14
+
+### Обновить заказ
+PUT http://localhost:8080/orders/13
+Content-Type: application/json
+
+{
+  "product": "MacBook",
+  "quantity": 1
+}
+
+### Проверить обновлённый заказ
+GET http://localhost:8080/orders/13
+

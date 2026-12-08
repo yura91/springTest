@@ -2,6 +2,7 @@ package com.example.springlearning.service;
 
 import com.example.springlearning.dto.CreateOrderRequest;
 import com.example.springlearning.dto.OrderResponse;
+import com.example.springlearning.dto.UpdateOrderRequest;
 import com.example.springlearning.model.Order;
 import com.example.springlearning.repository.OrderRepository;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,30 @@ public class OrderService {
                         order.getStatus()
                 ))
                 .toList();
+    }
+
+    public void deleteOrder(Long id) {
+        orderRepository.deleteById(id);
+    }
+
+    public Optional<OrderResponse> updateOrder(
+            Long id,
+            UpdateOrderRequest request) {
+
+        return orderRepository.findById(id)
+                .map(order -> {
+                    order.setProduct(request.getProduct());
+                    order.setQuantity(request.getQuantity());
+
+                    Order updatedOrder = orderRepository.save(order);
+
+                    return new OrderResponse(
+                            updatedOrder.getId(),
+                            updatedOrder.getProduct(),
+                            updatedOrder.getQuantity(),
+                            updatedOrder.getStatus()
+                    );
+                });
     }
 }
 
