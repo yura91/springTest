@@ -53,3 +53,11 @@ Content-Type: application/json
 ### Проверить обновлённый заказ
 GET http://localhost:8080/orders/13
 
+### Изменить статус заказа
+PATCH http://localhost:8080/orders/13/status
+Content-Type: application/json
+
+{
+  "status": "PAID"
+}
+

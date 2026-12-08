@@ -4,6 +4,7 @@ package com.example.springlearning.controller;
 import com.example.springlearning.dto.CreateOrderRequest;
 import com.example.springlearning.dto.OrderResponse;
 import com.example.springlearning.dto.UpdateOrderRequest;
+import com.example.springlearning.dto.UpdateOrderStatusRequest;
 import com.example.springlearning.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -66,5 +67,15 @@ public class OrderController {
     public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
         orderService.deleteOrder(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<OrderResponse> updateOrderStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateOrderStatusRequest request) {
+
+        return orderService.updateOrderStatus(id, request)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
