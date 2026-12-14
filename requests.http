@@ -34,6 +34,7 @@ GET http://localhost:8080/orders/9999
 
 ### Получить все заказы
 GET http://localhost:8080/orders
+Authorization: Basic dXNlcjo4MmNmOGQ4MS1hM2JiLTQzNWItYmE3Ni1mZDM1YTIwZGY4MWI=
 
 ### Удалить заказ с ID 14
 DELETE http://localhost:8080/orders/14
@@ -60,4 +61,18 @@ Content-Type: application/json
 {
   "status": "PAID"
 }
+
+###
+
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "product": "MacBook",
+  "quantity": 1,
+  "customerId": 1
+}
+
+### Test Cascade
+POST http://localhost:8080/orders/test-cascade
 

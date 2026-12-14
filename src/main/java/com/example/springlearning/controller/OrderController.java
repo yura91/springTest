@@ -39,6 +39,12 @@ public class OrderController {
         return "Order ID: " + id;
     }*/
 
+    @PostMapping("/test-cascade")
+    public ResponseEntity<Void> testCascade() {
+        orderService.testCascade();
+        return ResponseEntity.ok().build();
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<OrderResponse> updateOrder(
             @PathVariable Long id,

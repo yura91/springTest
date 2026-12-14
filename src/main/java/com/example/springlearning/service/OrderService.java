@@ -4,9 +4,12 @@ import com.example.springlearning.dto.CreateOrderRequest;
 import com.example.springlearning.dto.OrderResponse;
 import com.example.springlearning.dto.UpdateOrderRequest;
 import com.example.springlearning.dto.UpdateOrderStatusRequest;
+import com.example.springlearning.model.Customer;
 import com.example.springlearning.model.Order;
+import com.example.springlearning.repository.CustomerRepository;
 import com.example.springlearning.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,18 +18,26 @@ import java.util.Optional;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final CustomerRepository customerRepository;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, CustomerRepository customerRepository) {
         this.orderRepository = orderRepository;
+        this.customerRepository = customerRepository;
     }
 
+    @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
+
+        Customer customer = customerRepository.findById(request.getCustomerId())
+                .orElseThrow();
 
         Order order = new Order(
                 request.getProduct(),
                 request.getQuantity(),
                 "CREATED"
         );
+
+        order.setCustomer(customer);
 
         Order savedOrder = orderRepository.save(order);
 
@@ -38,6 +49,23 @@ public class OrderService {
         );
     }
 
+    @Transactional
+    public void testCascade() {
+
+        Customer customer = new Customer("Cascade Test");
+
+        Order order = new Order(
+                "MacBook",
+                1,
+                "CREATED"
+        );
+
+        customer.addOrder(order);
+
+        customerRepository.save(customer);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<OrderResponse> getOrderById(Long id) {
         return orderRepository.findById(id)
                 .map(order -> new OrderResponse(
@@ -48,6 +76,7 @@ public class OrderService {
                 ));
     }
 
+    @Transactional(readOnly = true)
     public List<OrderResponse> getAllOrders() {
         return orderRepository.findAll()
                 .stream()
@@ -60,10 +89,12 @@ public class OrderService {
                 .toList();
     }
 
+    @Transactional
     public void deleteOrder(Long id) {
         orderRepository.deleteById(id);
     }
 
+    @Transactional
     public Optional<OrderResponse> updateOrder(
             Long id,
             UpdateOrderRequest request) {
@@ -84,6 +115,7 @@ public class OrderService {
                 });
     }
 
+    @Transactional
     public Optional<OrderResponse> updateOrderStatus(
             Long id,
             UpdateOrderStatusRequest request) {
@@ -92,14 +124,11 @@ public class OrderService {
                 .map(order -> {
                     order.setStatus(request.getStatus());
 
-                    Order updatedOrder = orderRepository.save(order);
-
                     return new OrderResponse(
-                            updatedOrder.getId(),
-                            updatedOrder.getProduct(),
-                            updatedOrder.getQuantity(),
-                            updatedOrder.getStatus()
-                    );
+                            order.getId(),
+                            order.getProduct(),
+                            order.getQuantity(),
+                            order.getStatus());
                 });
     }
 }

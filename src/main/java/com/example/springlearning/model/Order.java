@@ -14,6 +14,10 @@ public class Order {
     private Integer quantity;
     private String status;
 
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
     public Order() {
     }
 
@@ -60,6 +64,14 @@ public class Order {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
     }
 
     // Getters and setters

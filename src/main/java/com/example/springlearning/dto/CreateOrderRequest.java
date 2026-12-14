@@ -10,6 +10,8 @@ public class CreateOrderRequest {
     @Min(value = 1, message = "Quantity must be at least 1")
     private Integer quantity;
 
+    private Long customerId;
+
     public String getProduct() {
         return product;
     }
@@ -24,5 +26,13 @@ public class CreateOrderRequest {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
     }
 }
