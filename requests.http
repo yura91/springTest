@@ -114,3 +114,31 @@ Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
 GET http://localhost:8080/admin/test
 Authorization: Basic YWRtaW46YWRtaW4xMjM=
 
+###
+GET http://localhost:8080/orders
+Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic YWRtaW46YWRtaW4xMjM=
+
+###
+POST http://localhost:8080/auth/register
+Content-Type: application/json
+
+{
+  "username": "newstudent",
+  "password": "password123"
+}
+
+###
+GET http://localhost:8080/orders
+Authorization: Basic bmV3c3R1ZGVudDpwYXNzd29yZDEyMw==
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic bmV3c3R1ZGVudDpwYXNzd29yZDEyMw==
