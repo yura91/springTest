@@ -76,3 +76,41 @@ Content-Type: application/json
 ### Test Cascade
 POST http://localhost:8080/orders/test-cascade
 
+###
+GET http://localhost:8080/orders
+Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
+
+###
+GET http://localhost:8080/orders
+Authorization: Basic YWRtaW46YWRtaW4xMjM=
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic YWRtaW46YWRtaW4xMjM=
+
+###
+GET http://localhost:8080/orders
+Authorization: Basic YWRtaW46YWRtaW4xMjM=
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic YWRtaW46YWRtaW4xMjM=
+
+
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic c3R1ZGVudDpzdHVkZW50MTIz
+
+###
+GET http://localhost:8080/admin/test
+Authorization: Basic YWRtaW46YWRtaW4xMjM=
+
