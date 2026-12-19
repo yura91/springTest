@@ -151,3 +151,16 @@ Content-Type: application/json
   "username": "student",
   "password": "student123"
 }
+
+###
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "username": "student",
+  "password": "student123"
+}
+
+###
+GET http://localhost:8080/orders
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJzdHVkZW50IiwiaWF0IjoxNzk3Njg2NTc0LCJleHAiOjE3OTc2OTAxNzR9.PAOSSzXGjhdX55S4X-IPnRfmkkKmLVLu-szJmffkc10nBSpe968lsLnNYn26QxA3
