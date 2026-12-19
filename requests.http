@@ -142,3 +142,12 @@ Authorization: Basic bmV3c3R1ZGVudDpwYXNzd29yZDEyMw==
 ###
 GET http://localhost:8080/admin/test
 Authorization: Basic bmV3c3R1ZGVudDpwYXNzd29yZDEyMw==
+
+###
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "username": "student",
+  "password": "student123"
+}
