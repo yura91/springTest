@@ -8,6 +8,7 @@ import com.example.springlearning.model.Role;
 import com.example.springlearning.model.User;
 import com.example.springlearning.repository.UserRepository;
 import com.example.springlearning.security.JwtService;
+import com.example.springlearning.service.RefreshTokenService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,17 +29,20 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthController(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
+            RefreshTokenService refreshTokenService,
             JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @PostMapping("/register")
@@ -80,6 +84,8 @@ public class AuthController {
 
         String accessToken = jwtService.generateToken(username);
         String refreshToken = jwtService.generateRefreshToken(username);
+
+        refreshTokenService.saveRefreshToken(username, refreshToken);
 
         AuthResponse response = new AuthResponse(accessToken, refreshToken);
 
