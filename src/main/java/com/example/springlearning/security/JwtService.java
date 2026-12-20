@@ -15,7 +15,8 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    private final long expirationTime = 1000 * 60 * 60;
+    @Value("${jwt.expiration}")
+    private long expirationTime;
 
     public String generateToken(String username) {
 
