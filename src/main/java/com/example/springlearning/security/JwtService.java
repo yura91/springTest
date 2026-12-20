@@ -18,6 +18,9 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long expirationTime;
 
+    @Value("${jwt.refresh-expiration}")
+    private long refreshExpirationTime;
+
     public String generateToken(String username) {
 
         SecretKey key = getSigningKey();
@@ -28,6 +31,29 @@ public class JwtService {
                 .expiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(key)
                 .compact();
+    }
+
+    public String generateRefreshToken(String username) {
+        SecretKey key = getSigningKey();
+
+        return Jwts.builder()
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + refreshExpirationTime))
+                .claim("type", "refresh")
+                .signWith(key)
+                .compact();
+    }
+
+    public boolean isRefreshToken(String token) {
+        return "refresh".equals(
+                Jwts.parser()
+                        .verifyWith(getSigningKey())
+                        .build()
+                        .parseSignedClaims(token)
+                        .getPayload()
+                        .get("type", String.class)
+        );
     }
 
     public String extractUsername(String token) {

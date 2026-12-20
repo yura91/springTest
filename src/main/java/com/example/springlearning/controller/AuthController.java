@@ -1,6 +1,8 @@
 package com.example.springlearning.controller;
 
+import com.example.springlearning.dto.AuthResponse;
 import com.example.springlearning.dto.LoginRequest;
+import com.example.springlearning.dto.RefreshTokenRequest;
 import com.example.springlearning.dto.RegisterRequest;
 import com.example.springlearning.model.Role;
 import com.example.springlearning.model.User;
@@ -64,7 +66,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(
+    public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request) {
 
         Authentication authentication = authenticationManager.authenticate(
@@ -74,8 +76,40 @@ public class AuthController {
                 )
         );
 
-        String token = jwtService.generateToken(authentication.getName());
+        String username = authentication.getName();
 
-        return ResponseEntity.ok(token);
+        String accessToken = jwtService.generateToken(username);
+        String refreshToken = jwtService.generateRefreshToken(username);
+
+        AuthResponse response = new AuthResponse(accessToken, refreshToken);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(
+            @RequestBody RefreshTokenRequest request) {
+
+        String refreshToken = request.getRefreshToken();
+
+        try {
+            // Проверяем, что это именно Refresh Token
+            if (!jwtService.isRefreshToken(refreshToken)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body("Invalid refresh token");
+            }
+
+            // Извлекаем username
+            String username = jwtService.extractUsername(refreshToken);
+
+            // Создаём новый Access Token
+            String newAccessToken = jwtService.generateToken(username);
+
+            return ResponseEntity.ok(newAccessToken);
+
+        } catch (Exception exception) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Invalid or expired refresh token");
+        }
     }
 }
