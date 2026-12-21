@@ -39,6 +39,22 @@ public class RefreshTokenService {
         refreshTokenRepository.save(entity);
     }
 
+    @Transactional
+    public void rotateRefreshToken(String username, String oldRefreshToken, String newRefreshToken) {
+        String oldTokenHash = jwtService.hashToken(oldRefreshToken);
+
+        refreshTokenRepository.deleteByTokenHash(oldTokenHash);
+
+        RefreshToken entity = new RefreshToken();
+        entity.setUsername(username);
+        entity.setTokenHash(jwtService.hashToken(newRefreshToken));
+        entity.setExpiryDate(
+                Instant.now().plusMillis(refreshExpirationTime)
+        );
+
+        refreshTokenRepository.save(entity);
+    }
+
     public boolean isTokenValid(String refreshToken) {
 
         String tokenHash = jwtService.hashToken(refreshToken);

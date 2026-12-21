@@ -96,22 +96,34 @@ public class AuthController {
     public ResponseEntity<?> refresh(
             @RequestBody RefreshTokenRequest request) {
 
-        String refreshToken = request.getRefreshToken();
+        String oldRefreshToken = request.getRefreshToken();
 
         try {
 
-            if (!jwtService.isRefreshToken(refreshToken)
-                    || !refreshTokenService.isTokenValid(refreshToken)) {
+            if (!jwtService.isRefreshToken(oldRefreshToken)
+                    || !refreshTokenService.isTokenValid(oldRefreshToken)) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
             // Извлекаем username
-            String username = jwtService.extractUsername(refreshToken);
+            String username = jwtService.extractUsername(oldRefreshToken);
 
             // Создаём новый Access Token
             String newAccessToken = jwtService.generateToken(username);
+            String newRefreshToken = jwtService.generateRefreshToken(username);
 
-            return ResponseEntity.ok(newAccessToken);
+            refreshTokenService.rotateRefreshToken(
+                    username,
+                    oldRefreshToken,
+                    newRefreshToken
+            );
+
+            AuthResponse response = new AuthResponse(
+                    newAccessToken,
+                    newRefreshToken
+            );
+
+            return ResponseEntity.ok(response);
 
         } catch (Exception exception) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
