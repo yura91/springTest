@@ -99,10 +99,10 @@ public class AuthController {
         String refreshToken = request.getRefreshToken();
 
         try {
-            // Проверяем, что это именно Refresh Token
-            if (!jwtService.isRefreshToken(refreshToken)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body("Invalid refresh token");
+
+            if (!jwtService.isRefreshToken(refreshToken)
+                    || !refreshTokenService.isTokenValid(refreshToken)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
             // Извлекаем username
@@ -112,6 +112,29 @@ public class AuthController {
             String newAccessToken = jwtService.generateToken(username);
 
             return ResponseEntity.ok(newAccessToken);
+
+        } catch (Exception exception) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Invalid or expired refresh token");
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(
+            @RequestBody RefreshTokenRequest request) {
+
+        String refreshToken = request.getRefreshToken();
+
+        try {
+            if (!jwtService.isRefreshToken(refreshToken)
+                    || !refreshTokenService.isTokenValid(refreshToken)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body("Invalid refresh token");
+            }
+
+            refreshTokenService.revokeToken(refreshToken);
+
+            return ResponseEntity.ok("Logged out successfully");
 
         } catch (Exception exception) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

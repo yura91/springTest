@@ -38,4 +38,20 @@ public class RefreshTokenService {
 
         refreshTokenRepository.save(entity);
     }
+
+    public boolean isTokenValid(String refreshToken) {
+
+        String tokenHash = jwtService.hashToken(refreshToken);
+
+        return refreshTokenRepository.findByTokenHash(tokenHash)
+                .filter(token -> token.getExpiryDate().isAfter(Instant.now()))
+                .isPresent();
+    }
+
+    @Transactional
+    public void revokeToken(String refreshToken) {
+        String tokenHash = jwtService.hashToken(refreshToken);
+
+        refreshTokenRepository.deleteByTokenHash(tokenHash);
+    }
 }

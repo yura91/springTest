@@ -35,4 +35,8 @@ public class RefreshToken {
     public void setExpiryDate(Instant expiryDate) {
         this.expiryDate = expiryDate;
     }
+
+    public Instant getExpiryDate() {
+        return expiryDate;
+    }
 }
