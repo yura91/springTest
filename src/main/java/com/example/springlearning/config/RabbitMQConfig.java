@@ -1,9 +1,6 @@
 package com.example.springlearning.config;
 
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
-import org.springframework.amqp.core.DirectExchange;
-import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,6 +11,10 @@ public class RabbitMQConfig {
     public static final String QUEUE = "order.created.queue";
     public static final String ROUTING_KEY = "order.created";
 
+    public static final String DLX = "orders.dlx";
+    public static final String DLQ = "orders.dlq";
+    public static final String DLQ_ROUTING_KEY = "order.failed";
+
     @Bean
     public DirectExchange ordersExchange() {
         return new DirectExchange(EXCHANGE);
@@ -21,7 +22,11 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue orderCreatedQueue() {
-        return new Queue(QUEUE, true);
+
+        return QueueBuilder.durable(QUEUE)
+                .deadLetterExchange(DLX)
+                .deadLetterRoutingKey(DLQ_ROUTING_KEY)
+                .build();
     }
 
     @Bean
@@ -33,5 +38,26 @@ public class RabbitMQConfig {
                 .bind(orderCreatedQueue)
                 .to(ordersExchange)
                 .with(ROUTING_KEY);
+    }
+
+    @Bean
+    public DirectExchange deadLetterExchange() {
+        return new DirectExchange(DLX);
+    }
+
+    @Bean
+    public Queue deadLetterQueue() {
+        return new Queue(DLQ, true);
+    }
+
+    @Bean
+    public Binding deadLetterBinding(
+            Queue deadLetterQueue,
+            DirectExchange deadLetterExchange) {
+
+        return BindingBuilder
+                .bind(deadLetterQueue)
+                .to(deadLetterExchange)
+                .with(DLQ_ROUTING_KEY);
     }
 }

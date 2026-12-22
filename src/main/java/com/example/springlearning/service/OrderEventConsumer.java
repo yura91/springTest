@@ -35,6 +35,18 @@ public class OrderEventConsumer {
             return;
         }
 
+        // Временный тест DLQ
+        if (Long.valueOf(987654321L).equals(event.getOrderId())) {
+
+            System.out.println("Rejecting test message...");
+
+            channel.basicNack(deliveryTag, false, false);
+
+            System.out.println("Message rejected!");
+
+            return;
+        }
+
         // 2. Обрабатываем новый заказ
         System.out.println("Received order event!");
 
