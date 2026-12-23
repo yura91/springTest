@@ -4,6 +4,7 @@ import com.example.springlearning.dto.CreateOrderRequest;
 import com.example.springlearning.dto.OrderResponse;
 import com.example.springlearning.dto.UpdateOrderRequest;
 import com.example.springlearning.dto.UpdateOrderStatusRequest;
+import com.example.springlearning.event.OrderCreatedEvent;
 import com.example.springlearning.model.Customer;
 import com.example.springlearning.model.Order;
 import com.example.springlearning.repository.CustomerRepository;
@@ -19,10 +20,14 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
+    private final OrderEventPublisher orderEventPublisher;
 
-    public OrderService(OrderRepository orderRepository, CustomerRepository customerRepository) {
+    public OrderService(OrderRepository orderRepository,
+                        CustomerRepository customerRepository,
+                        OrderEventPublisher orderEventPublisher) {
         this.orderRepository = orderRepository;
         this.customerRepository = customerRepository;
+        this.orderEventPublisher = orderEventPublisher;
     }
 
     @Transactional
@@ -40,6 +45,15 @@ public class OrderService {
         order.setCustomer(customer);
 
         Order savedOrder = orderRepository.save(order);
+
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                savedOrder.getId(),
+                savedOrder.getProduct(),
+                savedOrder.getQuantity(),
+                savedOrder.getStatus()
+        );
+
+        orderEventPublisher.publishOrderCreated(event);
 
         return new OrderResponse(
                 savedOrder.getId(),
