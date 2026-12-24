@@ -5,10 +5,14 @@ import com.example.springlearning.dto.OrderResponse;
 import com.example.springlearning.dto.UpdateOrderRequest;
 import com.example.springlearning.dto.UpdateOrderStatusRequest;
 import com.example.springlearning.event.OrderCreatedEvent;
+import com.example.springlearning.event.OutboxEvent;
 import com.example.springlearning.model.Customer;
 import com.example.springlearning.model.Order;
 import com.example.springlearning.repository.CustomerRepository;
 import com.example.springlearning.repository.OrderRepository;
+import com.example.springlearning.repository.OutboxRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +25,19 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
     private final OrderEventPublisher orderEventPublisher;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
 
     public OrderService(OrderRepository orderRepository,
                         CustomerRepository customerRepository,
-                        OrderEventPublisher orderEventPublisher) {
+                        OrderEventPublisher orderEventPublisher,
+                        OutboxRepository outboxRepository,
+                        ObjectMapper objectMapper) {
         this.orderRepository = orderRepository;
         this.customerRepository = customerRepository;
         this.orderEventPublisher = orderEventPublisher;
+        this.outboxRepository = outboxRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -53,7 +63,22 @@ public class OrderService {
                 savedOrder.getStatus()
         );
 
-        orderEventPublisher.publishOrderCreated(event);
+        try {
+            String payload = objectMapper.writeValueAsString(event);
+
+            OutboxEvent outboxEvent = new OutboxEvent(
+                    "Order",
+                    savedOrder.getId(),
+                    "ORDER_CREATED",
+                    payload,
+                    "PENDING"
+            );
+
+            outboxRepository.save(outboxEvent);
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Failed to serialize order event", e);
+        }
 
         return new OrderResponse(
                 savedOrder.getId(),

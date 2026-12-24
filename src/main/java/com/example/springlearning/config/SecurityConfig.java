@@ -1,4 +1,4 @@
-package com.example.springlearning;
+package com.example.springlearning.config;
 
 import com.example.springlearning.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
