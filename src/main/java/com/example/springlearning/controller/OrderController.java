@@ -37,6 +37,18 @@ public class OrderController {
                 .body(response);
     }
 
+    @PostMapping("/notification-confirmation")
+    public ResponseEntity<String> notificationConfirmation(
+            @RequestBody String message
+    ) {
+        System.out.println("================================");
+        System.out.println("HTTP CONFIRMATION RECEIVED!");
+        System.out.println("Message: " + message);
+        System.out.println("================================");
+
+        return ResponseEntity.ok("Confirmation received by Order Service");
+    }
+
     @PostMapping("/test-cascade")
     public ResponseEntity<Void> testCascade() {
         orderService.testCascade();

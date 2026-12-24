@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/orders/notification-confirmation").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/orders/**")
                         .hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
