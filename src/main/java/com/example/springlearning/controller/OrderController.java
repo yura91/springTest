@@ -5,6 +5,7 @@ import com.example.springlearning.dto.CreateOrderRequest;
 import com.example.springlearning.dto.OrderResponse;
 import com.example.springlearning.dto.UpdateOrderRequest;
 import com.example.springlearning.dto.UpdateOrderStatusRequest;
+import com.example.springlearning.service.NotificationHttpClient;
 import com.example.springlearning.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,9 +19,11 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final NotificationHttpClient notificationHttpClient;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, NotificationHttpClient notificationHttpClient) {
         this.orderService = orderService;
+        this.notificationHttpClient = notificationHttpClient;
     }
 
     @PostMapping
@@ -78,5 +81,13 @@ public class OrderController {
         return orderService.updateOrderStatus(id, request)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/http-notification-test")
+    public ResponseEntity<String> testHttpNotification(
+            @RequestBody String message
+    ) {
+        String response = notificationHttpClient.sendNotification(message);
+        return ResponseEntity.ok(response);
     }
 }
