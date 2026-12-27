@@ -27,16 +27,19 @@ public class OrderService {
     private final OrderEventPublisher orderEventPublisher;
     private final OutboxRepository outboxRepository;
     private final ObjectMapper objectMapper;
+    private final KafkaOrderEventPublisher kafkaOrderEventPublisher;
 
     public OrderService(OrderRepository orderRepository,
                         CustomerRepository customerRepository,
                         OrderEventPublisher orderEventPublisher,
                         OutboxRepository outboxRepository,
+                        KafkaOrderEventPublisher kafkaOrderEventPublisher,
                         ObjectMapper objectMapper) {
         this.orderRepository = orderRepository;
         this.customerRepository = customerRepository;
         this.orderEventPublisher = orderEventPublisher;
         this.outboxRepository = outboxRepository;
+        this.kafkaOrderEventPublisher = kafkaOrderEventPublisher;
         this.objectMapper = objectMapper;
     }
 
@@ -62,6 +65,8 @@ public class OrderService {
                 savedOrder.getQuantity(),
                 savedOrder.getStatus()
         );
+
+        kafkaOrderEventPublisher.publishOrderCreated(event);
 
         try {
             String payload = objectMapper.writeValueAsString(event);
