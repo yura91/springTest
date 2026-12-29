@@ -1,0 +1,11 @@
+type Order {
+    id: ID!
+    product: String!
+    quantity: Int!
+    status: String!
+}
+
+type Query {
+    order(id: ID!): Order
+    orders: [Order!]!
+}

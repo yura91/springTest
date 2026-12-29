@@ -31,6 +31,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/graphiql/**").permitAll()
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/orders/notification-confirmation").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/orders/**")
