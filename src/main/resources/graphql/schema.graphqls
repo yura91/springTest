@@ -9,3 +9,20 @@ type Query {
     order(id: ID!): Order
     orders: [Order!]!
 }
+
+input CreateOrderInput {
+    product: String!
+    quantity: Int!
+    customerId: ID!
+}
+
+type Mutation {
+    createOrder(input: CreateOrderInput!): OrderResponse!
+}
+
+type OrderResponse {
+    id: ID!
+    product: String!
+    quantity: Int!
+    status: String!
+}
