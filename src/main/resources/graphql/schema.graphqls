@@ -18,11 +18,22 @@ input CreateOrderInput {
 
 type Mutation {
     createOrder(input: CreateOrderInput!): OrderResponse!
+
+    updateOrderStatus(
+        id: ID!
+        input: UpdateOrderStatusInput!
+    ): OrderResponse
+
+    deleteOrder(id: ID!): Boolean!
 }
 
 type OrderResponse {
     id: ID!
     product: String!
     quantity: Int!
+    status: String!
+}
+
+input UpdateOrderStatusInput {
     status: String!
 }

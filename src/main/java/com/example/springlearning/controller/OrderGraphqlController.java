@@ -1,8 +1,6 @@
 package com.example.springlearning.controller;
 
-import com.example.springlearning.dto.CreateOrderInput;
-import com.example.springlearning.dto.CreateOrderRequest;
-import com.example.springlearning.dto.OrderResponse;
+import com.example.springlearning.dto.*;
 import com.example.springlearning.model.Order;
 import com.example.springlearning.repository.OrderRepository;
 import com.example.springlearning.service.OrderService;
@@ -44,5 +42,23 @@ public class OrderGraphqlController {
         request.setCustomerId(input.customerId());
 
         return orderService.createOrder(request);
+    }
+
+    @MutationMapping
+    public OrderResponse updateOrderStatus(
+            @Argument Long id,
+            @Argument UpdateOrderStatusInput input
+    ) {
+        UpdateOrderStatusRequest request = new UpdateOrderStatusRequest();
+        request.setStatus(input.status());
+
+        return orderService.updateOrderStatus(id, request)
+                .orElse(null);
+    }
+
+    @MutationMapping
+    public Boolean deleteOrder(@Argument Long id) {
+        orderService.deleteOrder(id);
+        return true;
     }
 }
