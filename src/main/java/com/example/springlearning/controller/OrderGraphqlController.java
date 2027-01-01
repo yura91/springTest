@@ -1,6 +1,7 @@
 package com.example.springlearning.controller;
 
 import com.example.springlearning.dto.*;
+import com.example.springlearning.exception.OrderNotFoundException;
 import com.example.springlearning.model.Order;
 import com.example.springlearning.repository.OrderRepository;
 import com.example.springlearning.service.OrderService;
@@ -25,7 +26,8 @@ public class OrderGraphqlController {
 
     @QueryMapping
     public Order order(@Argument Long id) {
-        return orderRepository.findById(id).orElse(null);
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
     }
 
     @QueryMapping
